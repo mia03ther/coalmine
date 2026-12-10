@@ -1,0 +1,32 @@
+services:
+  dashboard:
+    build: .
+    ports:
+      - "8000:8000"
+    command: uvicorn demo.app:app --host 0.0.0.0 --port 8000
+
+  # Uncomment after registering a NetUID on Bittensor testnet and mounting ~/.bittensor/wallets
+  # validator:
+  #   build: .
+  #   volumes:
+  #     - ~/.bittensor:/root/.bittensor
+  #   command: >
+  #     python neurons/validator.py
+  #     --netuid ${NETUID}
+  #     --subtensor.network test
+  #     --wallet.name coalmine_owner
+  #     --wallet.hotkey validator
+
+  # miner:
+  #   build: .
+  #   ports:
+  #     - "8091:8091"
+  #   volumes:
+  #     - ~/.bittensor:/root/.bittensor
+  #   command: >
+  #     python neurons/miner.py
+  #     --netuid ${NETUID}
+  #     --subtensor.network test
+  #     --wallet.name coalmine_owner
+  #     --wallet.hotkey miner
+  #     --axon.port 8091
