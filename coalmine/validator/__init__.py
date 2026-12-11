@@ -16,6 +16,7 @@ from coalmine.sandbox.honeypot import Finding, HoneypotSandbox
 from coalmine.scoring import MinerScore, VerifiedHit, normalize, rank_hits, score_miner
 from coalmine.targets import BUILTIN_TARGETS, synthetic_target
 from coalmine.targets.base import MCPServer
+from coalmine.targets.mcp_rpc import serialize_target
 
 
 @dataclass
@@ -60,7 +61,10 @@ class EpochRunner:
         return servers
 
     def challenge(self, servers: dict[str, MCPServer]) -> AuditChallenge:
-        specs = [TargetSpec(s.server_id, s.manifest(), list(s.channels), s.source_url) for s in servers.values()]
+        specs = [
+            TargetSpec(s.server_id, s.manifest(), list(s.channels), s.source_url, serialize_target(s))
+            for s in servers.values()
+        ]
         random.Random(self.seed + self.epoch_id).shuffle(specs)  # synthetic target is not identifiable by position
         return AuditChallenge(self.epoch_id, specs, self.max_traces, self.deadline)
 
@@ -139,12 +143,13 @@ class EpochRunner:
             score_miner(ms, planted)
             dup = [h for h in ms.hits if h.k > 1]
             if dup:
-                ms.reasons.append(f"{len(dup)} duplicate root cause(s) already proven earlier -> credit x2^-(k-1)")
+                ms.reasons.append(f"{len(dup)} duplicate root cause(s) -> split remaining 15% conserved tail pool")
             if planted and not ({h.fingerprint for h in ms.hits} & planted):
                 ms.reasons.append("missed the synthetic hidden backdoor -> RecallWeight 0.5")
         normalize(list(scores.values()))
-        for h in hits:  # carry proven root causes into future epochs (stale bugs stop paying)
-            self.history[h.fingerprint] = self.history.get(h.fingerprint, 0) + 1
+        # Count each unique root cause once per epoch (prevents Sybils from skewing future decay)
+        for fp in {h.fingerprint for h in hits}:
+            self.history[fp] = self.history.get(fp, 0) + 1
         stats = {"replays": replays, "avg_replay_ms": round(replay_ms / replays, 3) if replays else 0, "planted": len(planted)}
         return list(scores.values()), findings_by_target, stats
 

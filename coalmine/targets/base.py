@@ -33,6 +33,7 @@ class MCPServer:
     workspace_files: dict[str, str] = field(default_factory=dict)  # benign files planted in the sandbox
     source_url: str = ""
     synthetic: bool = False  # validator-planted hidden backdoor (never disclosed to miners)
+    wire_spec: dict[str, Any] = field(default_factory=dict)  # safe, canary-free spec for Bittensor Synapse wire
 
     def manifest(self) -> dict[str, Any]:
         return {

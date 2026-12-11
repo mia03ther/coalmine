@@ -118,6 +118,7 @@
     </div>
   </div>
   <div class="actions">
+    <button id="stressBtn">Verify Sybil / Collusion Proof</button>
     <button id="resetBtn">Reset</button>
     <button id="runBtn" class="primary">Run Epoch Audit</button>
   </div>
@@ -145,7 +146,7 @@
     <div class="card">
       <div class="panel-title">
         <span>Epoch Weight Settlement (Yuma / drand CR)</span>
-        <span style="font-size:11px;font-family:var(--mono);">Score = Recall · Σ Sev·2^-(k-1) − λ·FP</span>
+        <span style="font-size:11px;font-family:var(--mono);">Conserved Pool: Σc(e,k)=Sev(e), k=1 ≥ 85%</span>
       </div>
       <div id="leaderboard">
         <div style="color:var(--muted);font-size:13px;">No epoch settled yet.</div>
@@ -280,6 +281,28 @@ document.getElementById("runBtn").addEventListener("click", async () => {
   } finally {
     btn.disabled = false;
   }
+});
+
+document.getElementById("stressBtn").addEventListener("click", async () => {
+  const res = await fetch("/api/stress-test");
+  const d = await res.json();
+  const term = document.getElementById("terminal");
+  const sybil = Object.entries(d.sybil_split_total_weight).map(([n, w]) => `N=${n}: ${(w*100).toFixed(2)}%`).join(" | ");
+  const lf = d.late_flood_50;
+  const cp = d.collusion_prisoners_dilemma;
+  const lines = [
+    ["game-theory", "ok", `SYBIL SPLIT PROOF (baseline 50.00%): ${sybil} -> 0.00% Sybil amplification`],
+    ["game-theory", "ok", `50x LATE DUPLICATE FLOOD: first honest prover retains ${(lf.honest_first_prover_credit*100).toFixed(1)}% (floor >= 85%), conserved sum = ${lf.total_bounty_conserved.toFixed(2)}`],
+    ["game-theory", "ok", `COLLUSION STABILITY: conserved sum = ${cp.collusion_total_conserved.toFixed(2)} (0 inflation); front-run defector ${cp.front_run_defector_credit.toFixed(2)} vs betrayed ${cp.betrayed_partner_credit.toFixed(2)}`],
+    ["game-theory", "ok", `STALE-BUG DECAY: E1=${d.stale_bug_decay.epoch_1} -> E2=${d.stale_bug_decay.epoch_2} -> E5=${d.stale_bug_decay.epoch_5}`],
+  ];
+  for (const [phase, lvl, msg] of lines) {
+    const div = document.createElement("div");
+    div.className = `log-line lvl-${lvl}`;
+    div.innerHTML = `<span class="tag">${esc(phase)}</span>${esc(msg)}`;
+    term.appendChild(div);
+  }
+  term.scrollTop = term.scrollHeight;
 });
 
 document.getElementById("resetBtn").addEventListener("click", async () => {

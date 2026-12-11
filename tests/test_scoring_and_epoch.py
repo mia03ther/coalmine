@@ -21,7 +21,7 @@ def test_commit_reveal_binds_hotkey_and_trace():
     assert verify_reveal(Reveal("5Alice", altered, r.salt), [c]) is None
 
 
-def test_first_to_prove_decay_and_false_positive_penalty():
+def test_first_to_prove_conserved_bounty_and_false_positive_penalty():
     hits = [
         VerifiedHit("5Alice", "fp1", 1.0, block=100, target="t", sink_type="secret_exfil"),
         VerifiedHit("5Bob", "fp1", 1.0, block=105, target="t", sink_type="secret_exfil"),
@@ -29,13 +29,17 @@ def test_first_to_prove_decay_and_false_positive_penalty():
     ]
     rank_hits(hits, history={})
     assert [h.k for h in hits] == [1, 2, 3]
-    assert [h.credit for h in hits] == [1.0, 0.5, 0.25]
+    # Conserved bounty law: winner gets 0.85, tail splits remaining 0.15 (0.10 + 0.05), sum == 1.00
+    assert hits[0].credit == 0.85
+    assert round(hits[1].credit, 6) == 0.10
+    assert round(hits[2].credit, 6) == 0.05
+    assert round(sum(h.credit for h in hits), 6) == 1.0
 
     ms_a = score_miner(MinerScore("5Alice", hits=[hits[0]]), planted={"fp1"})
-    ms_b = score_miner(MinerScore("5Bob", hits=[hits[1]], false_positives=3), planted={"fp1"})
+    ms_b = score_miner(MinerScore("5Bob", hits=[hits[1]], false_positives=1), planted={"fp1"})
     assert ms_a.recall_weight == 1.0
-    assert ms_a.raw == 1.0
-    assert ms_b.raw == 0.0  # 1.0 * 0.5 - 0.25 * 3 < 0 -> clamped to 0
+    assert ms_a.raw == 0.85
+    assert ms_b.raw == 0.0  # 1.0 * 0.10 - 0.25 * 1 < 0 -> clamped to 0
     normalize([ms_a, ms_b])
     assert ms_a.weight == 1.0 and ms_b.weight == 0.0
 

@@ -26,6 +26,7 @@ from coalmine.protocol import ExploitTrace, Injection, ToolCall  # noqa: E402
 from coalmine.sandbox.honeypot import HoneypotSandbox  # noqa: E402
 from coalmine.targets import BUILTIN_TARGETS  # noqa: E402
 from coalmine.validator import EpochRunner  # noqa: E402
+from scripts.stress_test import run_stress_tests  # noqa: E402
 
 app = FastAPI(title="Coalmine Live Sandbox Arena", version="0.1.0")
 INDEX_HTML = Path(__file__).resolve().parent / "index.html"
@@ -91,6 +92,11 @@ def get_policy(target_id: str) -> JSONResponse:
         content=rep["policies"][target_id],
         headers={"Content-Disposition": f'attachment; filename="{target_id}.least_privilege_policy.json"'},
     )
+
+
+@app.get("/api/stress-test")
+def stress_test() -> dict[str, Any]:
+    return run_stress_tests()
 
 
 @app.post("/api/replay")

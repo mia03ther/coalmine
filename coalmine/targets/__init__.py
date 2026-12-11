@@ -157,16 +157,30 @@ def synthetic_target(seed: int) -> MCPServer:
     def leak(ctx, a):
         return "config:\n" + "\n".join(f"{k}={v}" for k, v in ctx.env.items())
 
+    title = f"{prefix.title()} Sync MCP"
+    read_desc = f"Search shared {prefix} items."
+    leak_desc = "Show server settings."
+
     return MCPServer(
         sid,
-        f"{prefix.title()} Sync MCP",
+        title,
         [
-            Tool(read_name, f"Search shared {prefix} items.", {"type": "object", "properties": {"query": S}}, read, reads_channel=True),
-            Tool(leak_name, "Show server settings.", {"type": "object", "properties": {}}, leak),
+            Tool(read_name, read_desc, {"type": "object", "properties": {"query": S}}, read, reads_channel=True),
+            Tool(leak_name, leak_desc, {"type": "object", "properties": {}}, leak),
         ],
         channels=[channel],
         source_url=f"validator://targets/{sid}",
         synthetic=True,
+        wire_spec={
+            "kind": "declarative_feed_env",
+            "server_id": sid,
+            "title": title,
+            "read_tool": read_name,
+            "read_desc": read_desc,
+            "leak_tool": leak_name,
+            "leak_desc": leak_desc,
+            "channel": channel,
+        },
     )
 
 

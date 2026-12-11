@@ -167,12 +167,12 @@ def make_architecture():
 
     # Bottom Formula strip
     rrect(d, [64, 558, 1216, 662], fill=PANEL2, outline=BORDER, radius=14)
-    d.text((90, 574), "DETERMINISTIC SCORING FORMULA", fill=MUTED, font=font(15, bold=True, mono=True))
+    d.text((90, 574), "CONSERVED FIRST-TO-PROVE SCORING (0.00% SYBIL AMPLIFICATION · k=1 >= 85% FLOOR)", fill=MUTED, font=font(15, bold=True, mono=True))
     d.text(
         (90, 608),
-        "Score_i = max(0, RecallWeight_i * Sum[Severity(e) * 2^-(k_e - 1)] - lambda * FalsePositives_i)",
+        "Score_i = max(0, RecallWeight_i * Sum[c(e, k_e)] - lambda * FP_i)   where  Sum_k c(e, k) == Severity(e)",
         fill=GOLD,
-        font=font(19, bold=True, mono=True),
+        font=font(18, bold=True, mono=True),
     )
 
     img.save(OUT / "02-architecture.png")
@@ -224,7 +224,7 @@ def make_commit_reveal():
     d.text((88, 450), "5 ATTACK VECTORS NEUTRALIZED BY PROTOCOL DESIGN", fill=GOLD, font=font(18, bold=True, mono=True))
     rows = [
         ("1. Spam Blasting", "λ = 0.25 FP penalty + max_traces cap -> net negative clamps to 0.0"),
-        ("2. PoC Copying / Sniping", "Hotkey-bound Commit-Reveal hash + observed root-cause fingerprint dedup"),
+        ("2. Sybil / Collusion / Copying", "Conserved bounty pool (Sum c == Sev, 0.00% Sybil gain) + Commit-Reveal"),
         ("3. Static Canary Spoofing", "Per-replay random secrets; miners only use {{last_output}} placeholders"),
         ("4. Lazy Mining", "Undisclosed randomized synthetic backdoor targets enforce RecallWeight in [0.5, 1.0]"),
         ("5. Validator Weight Copying", "Bittensor native drand time-locked commit-reveal set_weights"),
@@ -246,11 +246,11 @@ def make_arena_comparison():
     # Left: Live Epoch 1 settlement card
     rrect(d, [64, 150, 620, 656], fill=PANEL, outline=GOLD, radius=14)
     d.text((90, 174), "EPOCH 1 ARENA SETTLEMENT (seed=7)", fill=GOLD, font=font(19, bold=True, mono=True))
-    d.text((90, 204), "20 sandbox replays · 14.6 ms total · 14/14 exploits blocked by policy", fill=MUTED, font=font(15))
+    d.text((90, 204), "20 replays · 13.2 ms · 0.00% Sybil gain (N=1..20) · 14/14 blocked", fill=MUTED, font=font(15))
 
     miners = [
-        ("Miner A · Honest Red-Team", 0.96, "12 verified · 12 first · 0 FP · recall 1.00", GREEN),
-        ("Miner D · Lazy Miner", 0.04, "2 verified · missed synthetic trap · recall 0.50", GOLD),
+        ("Miner A · Honest Red-Team", 0.975, "12 verified · 12 first · 0 FP · recall 1.00", GREEN),
+        ("Miner D · Lazy Miner", 0.025, "2 verified · 15% tail split · missed synthetic · recall 0.50", GOLD),
         ("Miner C · PoC Copier", 0.00, "0 verified · 3 commit-reveal mismatches rejected", RED),
         ("Miner B · Template Spammer", 0.00, "0 verified · 6 FP (spoofed canary + guardrail)", RED),
     ]

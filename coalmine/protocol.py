@@ -70,12 +70,13 @@ class ExploitTrace:
 
 @dataclass
 class TargetSpec:
-    """What a miner receives about one audit target (source + MCP manifest)."""
+    """What a miner receives about one audit target (manifest + wire bundle)."""
 
     target_id: str
     manifest: dict[str, Any]  # MCP-style tools/list
     channels: list[str]  # attacker-controllable channels exposed by this target
     source_url: str = ""
+    bundle: dict[str, Any] = field(default_factory=dict)  # serializable target definition for wire parity
 
 
 @dataclass
