@@ -1,0 +1,27 @@
+name: Coalmine CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+      - name: Run full test suite
+        run: pytest -v
+      - name: Run Sybil & Collusion Game-Theory Stress Test
+        run: python -m coalmine stress-test
+      - name: Run MCP Runtime Security Index Audit
+        run: python -m coalmine audit
+      - name: Run Real OS Subprocess MCP JSON-RPC 2.0 Demo
+        run: python -m coalmine subprocess-demo --target defai_wallet_mcp
+      - name: Run Multi-Node Local HTTP Subnet Simulation
+        run: python scripts/local_network.py --epochs 2

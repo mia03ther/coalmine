@@ -45,7 +45,7 @@ class EpochReport:
 class EpochRunner:
     """Validator logic, independent of the transport (local arena or Bittensor)."""
 
-    def __init__(self, seed: int | None = None, max_traces: int = 12, commit_deadline_block: int = 120):
+    def __init__(self, seed: int | None = None, max_traces: int = 20, commit_deadline_block: int = 120):
         self.seed = seed if seed is not None else random.randrange(1 << 30)
         self.max_traces = max_traces
         self.deadline = commit_deadline_block

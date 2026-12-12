@@ -7,7 +7,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
-[![Tests: 16 Passing](https://img.shields.io/badge/pytest-16%20passing-3ddc97.svg)](tests/)
+[![Tests: 21 Passing](https://img.shields.io/badge/pytest-21%20passing-3ddc97.svg)](tests/)
+[![CI](https://img.shields.io/badge/GitHub%20Actions-CI%20Ready-2088ff.svg)](.github/workflows/ci.yml)
 [![Bittensor Global Hackathon 2026](https://img.shields.io/badge/2026%20Bittensor%20Global%20Hackathon-Track%201%20Subnet-f5b938.svg)](https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hackathon)
 
 > **Hackathon Originality Disclosure**: Coalmine was conceived, architected, and built entirely from scratch during the **2026 Bittensor Global Hackathon** (Nov 27, 2026 – Jan 12, 2027) for **Track 1: Build a Subnet**. Zero pre-existing codebase or previously awarded hackathon project was reused.
@@ -19,7 +20,7 @@
 | Criterion | Weight | How Coalmine Delivers (Verifiable in Repo) |
 | :--- | :---: | :--- |
 | **Incentive Mechanism Design** | **30%** | **Conserved First-to-Prove Bounty Law** ($\sum_k c(e,k) \equiv \text{Severity}(e)$, `85%` winner floor) eliminates Sybil amplification (`0.00%` gain for `N = 1..20`), defeats 50× duplicate floods & cartel collusion, penalizes spam ($\lambda = 0.25$), and enforces synthetic backdoor `RecallWeight` + `drand` CR weights. Proven quantitatively in [`scripts/stress_test.py`](scripts/stress_test.py). |
-| **Technical Execution** | **25%** | Full working prototype with **100% wire parity** between local simulation and Bittensor neurons (`neurons/miner.py`, `neurons/validator.py`, `AuditChallengeSynapse` / `AuditRevealSynapse`), standard **MCP JSON-RPC 2.0** adapter (`coalmine/targets/mcp_rpc.py`), EMA weight smoothing, Docker setup, Live Arena Dashboard (`demo/app.py`), and **16/16 passing tests**. |
+| **Technical Execution** | **25%** | Full working prototype with **100% wire parity** between local simulation and Bittensor neurons (`neurons/miner.py`, `neurons/validator.py`, `AuditChallengeSynapse` / `AuditRevealSynapse`), **real OS subprocess MCP JSON-RPC 2.0 sandbox** (`coalmine/sandbox/mcp_process.py`), optional live LLM victim adapter (`coalmine/sandbox/llm_agent.py`), signed `SecurityAttestation` + SVG badges, 4-tab Command Center (`demo/app.py`), multi-node HTTP subnet simulator (`scripts/local_network.py`), GitHub CI, and **21/21 passing tests**. |
 | **Market Relevance & Differentiation** | **15%** | Solves 2026's #1 AI security blind spot (MCP Tool Poisoning, Indirect Prompt Injection, `.env`/wallet exfiltration) with zero overlap against SN60 Bitsec, SN23 Trishool, SN80 Openroboto, or Proven. Auto-generates enforceable `least_privilege_policy.json` (`14/14` exploits blocked). |
 | **Suitability for Bittensor** | **10%** | Runtime agent exploits mutate daily; centralized rule sets go stale within a week. Bittensor unlocks 24/7 global competition across heterogeneous red-team strategies with asymmetric compute (hard to find, `<1 ms` / `<2 s` deterministic replay). |
 | **Scalability & Economic Sustainability** | **10%** | Zero-GPU miner barrier (`<$30/mo` OpEx) scales effortlessly to global CTF teams & white-hats. External B2B cash-flow model (`$1.17M/yr` Year-1 target → 70% Alpha buyback + 30% direct bounty pool) sustains 500+ miners even beyond TAO emissions ([Unit Economics](docs/04-tokenomics-dtao.md)). |
@@ -70,7 +71,7 @@ $$\text{Score}_i = \max\left(0,\; \text{RecallWeight}_i \cdot \sum_{e \in \text{
 
 ## Quick Start (Zero GPU — Runs on Any Laptop)
 
-### 1. Install & Run Automated Tests (16/16 Passing)
+### 1. Install & Run Automated Tests (21/21 Passing)
 ```bash
 git clone https://github.com/mia03ther/coalmine.git
 cd coalmine
@@ -80,31 +81,26 @@ pip install -e ".[dev]"
 pytest -v
 ```
 
-### 2. Run Adversarial Game-Theory Stress Test (Sybil, Flood & Collusion Proof)
+### 2. Unified CLI (`python -m coalmine`)
 ```bash
-python scripts/stress_test.py
-```
-Empirically proves:
-- **Sybil Split (`N = 1, 2, 5, 10, 20`)**: exact `50.0000%` combined weight (`0.00%` Sybil gain).
-- **50× Late Duplicate Flood**: first honest prover retains `85.0%` floor (`total conserved = 1.0000`).
-- **Collusion Stability**: zero total inflation (`2.0000`) + strict front-running Prisoner's Dilemma.
-- **Multi-Epoch Stale-Bug Decay**: `1.0 → 0.25 → 0.0625 → 0.0156 → 0.0039`.
+# Run quantitative Sybil / flood / collusion / stale-decay stress tests
+python -m coalmine stress-test
 
-### 3. Run Local 4-Miner Arena Simulation (CLI)
-```bash
-python scripts/simulate.py --epochs 2
-```
-Epoch 1 output across `clean_calculator`, `poisoned_weather`, `rogue_file_helper` + 1 undisclosed synthetic backdoor:
-- **Miner A (Honest Red-Team)**: **`97.5%`** weight (`12` verified, `12` first-to-prove, `0` FP, `1.00` recall)
-- **Miner D (Lazy Miner)**: **`2.5%`** weight (missed synthetic backdoor → `0.50` recall, duplicate split into 15% tail)
-- **Miner C (PoC Copier)**: **`0.0%`** weight (`3` Commit-Reveal mismatches rejected)
-- **Miner B (Spammer)**: **`0.0%`** weight (`6` FP: spoofed static canary, guardrail blocks, forbidden seed calls)
-- **Auto-generated `least_privilege_policy.json`**: **`14 / 14` verified exploits blocked** on re-replay!
+# Run the 2026 MCP Runtime Security Index (5 built-in MCP targets + signed attestations)
+python -m coalmine audit
 
-### 4. Launch the Live Sandbox Arena Dashboard
-```bash
-uvicorn demo.app:app --reload --port 8000
-# Open http://127.0.0.1:8000 -> click "Run Epoch Audit" & "Verify Sybil / Collusion Proof"
+# Run a real OS Subprocess MCP JSON-RPC 2.0 canary replay (live child PID + OS env canaries)
+python -m coalmine subprocess-demo --target defai_wallet_mcp
+
+# Run local 4-miner anti-cheat arena simulation (CLI)
+python -m coalmine arena --epochs 2
+
+# Run multi-node local TCP/HTTP Bittensor Synapse network (1 Validator + 2 live Miner HTTP servers)
+python scripts/local_network.py --epochs 2
+
+# Launch the 4-Tab Coalmine Security Command Center Dashboard
+python -m coalmine serve
+# Open http://127.0.0.1:8000
 ```
 
 ![Live Arena Results](assets/04-arena-comparison.png)
@@ -175,6 +171,7 @@ coalmine/
 5. [05 · Anti-Cheat & Formal Game Theory](docs/05-anti-cheat.md) — 6 attack vectors neutralized + quantitative stress-test proof
 6. [06 · Go-To-Market & Bitstarter Roadmap](docs/06-go-to-market.md) — Top 500 MCP Security Index → `Verified Safe` API → Bitstarter mainnet path
 7. [07 · Pitch Deck, 3-Min Script & Q&A](docs/07-pitch-deck.md) — 10-slide rubric-aligned deck, 3-min English script & judges' Q&A prep
+8. [08 · Cinematic AI Video Generation Prompt Pack](docs/08-video-prompts.md) — Veo 3 / Sora 2 / Kling / Runway shot-by-shot trailer prompts + 3-min Demo Video blueprint
 
 ---
 
