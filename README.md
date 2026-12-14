@@ -5,6 +5,7 @@
 
 ![Coalmine Banner](assets/01-cover.png)
 
+[![Live Interactive MVP](https://img.shields.io/badge/Live%20MVP-Try%20Now-f5b938.svg)](https://mia03ther.github.io/coalmine/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
 [![Tests: 21 Passing](https://img.shields.io/badge/pytest-21%20passing-3ddc97.svg)](tests/)
